@@ -3,7 +3,7 @@ apiVersion: kargo.akuity.io/v1alpha1
 kind: Warehouse
 metadata: { name: app, namespace: shortener }
 spec:
-  interval: 2m
+  interval: 5m # the shortest Kargo allows by default
   subscriptions:
     - image:
         repoURL: ghcr.io/collinschuster/testcase-app
