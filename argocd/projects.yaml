@@ -1,0 +1,41 @@
+# Projects limit what an application may deploy, and where.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata: { name: shortener, namespace: argocd }
+spec:
+  description: The URL shortener in dev, staging and prod
+  sourceRepos: [https://github.com/CollinSchuster/testCase-gitops.git]
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: dev }
+    - { server: https://kubernetes.default.svc, namespace: staging }
+    - { server: https://kubernetes.default.svc, namespace: prod }
+  clusterResourceWhitelist: []
+  # Only the kinds the chart uses. Notably no Roles, so a commit cannot grant itself access.
+  namespaceResourceWhitelist:
+    - { group: "", kind: Service }
+    - { group: "", kind: ServiceAccount }
+    - { group: apps, kind: StatefulSet }
+    - { group: autoscaling, kind: HorizontalPodAutoscaler }
+    - { group: argoproj.io, kind: Rollout }
+    - { group: argoproj.io, kind: AnalysisTemplate }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata: { name: bootstrap, namespace: argocd }
+spec:
+  description: Lets the root application create the others, and nothing else
+  sourceRepos: [https://github.com/CollinSchuster/testCase-gitops.git]
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: argocd }
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - { group: argoproj.io, kind: Application }
+---
+# The built-in project allows everything, so take that away.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata: { name: default, namespace: argocd }
+spec:
+  description: Not used
+  sourceRepos: []
+  destinations: []

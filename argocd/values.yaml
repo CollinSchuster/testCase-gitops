@@ -1,0 +1,27 @@
+# Argo CD, trimmed to what this project uses. Reachable only through a port-forward from this Mac.
+global:
+  networkPolicy: { create: true } # only Argo CD's own parts may talk to its Redis
+dex: { enabled: false } # single sign-on
+notifications: { enabled: false }
+applicationSet: { replicas: 0 }
+configs:
+  cm:
+    # GitHub cannot reach this cluster to announce changes, so ask it for them every minute.
+    timeout.reconciliation: 60s
+    timeout.reconciliation.jitter: 10s
+controller:
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 768Mi }
+repoServer:
+  resources:
+    requests: { cpu: 25m, memory: 96Mi }
+    limits: { memory: 512Mi }
+server:
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 256Mi }
+redis:
+  resources:
+    requests: { cpu: 25m, memory: 16Mi }
+    limits: { memory: 64Mi }

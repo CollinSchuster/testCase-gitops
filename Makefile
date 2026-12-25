@@ -1,14 +1,14 @@
 ENV ?= dev
 
-.PHONY: help up image deploy promote load dashboard lint down
+.PHONY: help up status argocd promote load dashboard lint down
 help: ## List the targets
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/'
 up: ## Create the cluster and its add-ons
 	scripts/up.sh
-image: ## Build the app and load it into the cluster
-	scripts/load-image.sh
-deploy: ## Deploy one environment, e.g. make deploy ENV=staging
-	scripts/deploy.sh $(ENV)
+status: ## Show what Argo CD has deployed
+	@kubectl --context kind-gitops -n argocd get applications.argoproj.io -o custom-columns='APP:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status,COMMIT:.status.sync.revision'
+argocd: ## Open Argo CD at https://localhost:8081 (Ctrl-C to stop)
+	kubectl --context kind-gitops -n argocd port-forward svc/argo-cd-argocd-server 8081:443
 promote: ## Copy an image tag onward, e.g. make promote FROM=dev TO=staging
 	scripts/promote.sh $(FROM) $(TO)
 load: ## Send test traffic for 5 minutes, e.g. make load ENV=prod

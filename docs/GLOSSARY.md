@@ -27,3 +27,7 @@
 | Canary release | Giving a new version part of the traffic first, to limit the damage if it is bad |
 | Argo Rollouts | Runs canary releases and undoes them when the numbers are bad |
 | k6 | Sends test traffic |
+| GitOps | Git holds the wanted state, and a tool in the cluster keeps making the cluster match it |
+| Argo CD | That tool. It pulls from Git, so nothing outside the cluster needs access to it |
+| Sync and drift | Drift is when the cluster differs from Git. A sync removes the difference |
+| App of apps | One Argo CD application that creates the others, so only one is added by hand |

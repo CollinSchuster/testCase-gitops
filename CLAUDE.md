@@ -6,7 +6,8 @@ Portfolio project: a GitOps pipeline on a local Kubernetes cluster, plus chaos e
 
 - Decisions are in `docs/adr/`. Read them before changing the design.
 - Runs locally at no cost, on a 16 GB Intel Mac with Docker limited to 8 GB. Keep everything in the cluster under about 7 GB.
-- No secrets in Git or chat. Ask before pushing or creating GitHub repos.
+- No secrets in Git or chat. Check for secrets and personal details before every push.
+- Nothing may be reachable from outside this Mac: services stay ClusterIP, and access is by port-forward.
 - Scripts must be safe to re-run. Always pass `--context kind-gitops`.
 - Pin versions. Conventional Commit messages. Never rewrite history.
 
@@ -21,7 +22,7 @@ Versions of things installed in the cluster are pinned in `scripts/`.
 |---|---|
 | 0. Setup | Done |
 | 1. App and CI | Done. CI publishes a signed image to GHCR on every push to `main` |
-| 2. Cluster, Helm, Argo CD | Cluster and chart done. Argo CD is next |
+| 2. Cluster, Helm, Argo CD | Done |
 | 3. Kargo promotion | |
 | 4. Kyverno policies | |
 | 5. Observability, SLOs, canaries | Done locally. Still to do: use the same checks in Kargo |

@@ -4,13 +4,12 @@ Everything that says what runs where: the local cluster, the Helm chart, and the
 
 ## Quickstart
 
-Needs Docker, kind, kubectl and Helm, with `testCase-app` in the folder next to this one.
+Needs Docker, kind, kubectl and Helm.
 
 ```
 make up                              # create the cluster and its tools (a few minutes)
-make image                           # build the app and load it into the cluster
-make deploy ENV=dev                  # also staging, prod
-make promote FROM=dev TO=staging     # copy the image tag onward and commit it
+make status                          # what Argo CD has deployed
+make promote FROM=dev TO=staging     # copy the image tag onward, then git push
 make load ENV=prod                   # send test traffic, which a prod release needs
 make dashboard                       # reliability dashboard at http://localhost:3000
 make down                            # delete the cluster and its data
@@ -22,7 +21,15 @@ To open the app in prod at http://localhost:8080/docs:
 kubectl --context kind-gitops -n prod port-forward svc/shortener 8080:80
 ```
 
-`make image`, `make deploy` and `make promote` stand in for CI, Argo CD and Kargo until those are connected.
+Argo CD deploys whatever is on `main`, checking every minute. To change an environment, change its files in `envs/` and push. A change made directly in the cluster is undone.
+
+`make promote` stands in for Kargo until that is connected.
+
+To sign in to Argo CD, run `make argocd` and use the name `admin`. This copies the password without showing it (macOS):
+
+```
+kubectl --context kind-gitops -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d | pbcopy
+```
 
 ## Layout
 

@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: { name: shortener-dev, namespace: argocd }
+spec:
+  project: shortener
+  source:
+    repoURL: https://github.com/CollinSchuster/testCase-gitops.git
+    targetRevision: main
+    path: charts/shortener
+    helm:
+      releaseName: shortener
+      valueFiles: [/envs/dev/values.yaml, /envs/dev/image.yaml]
+  destination: { server: https://kubernetes.default.svc, namespace: dev }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [ServerSideApply=true]

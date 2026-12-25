@@ -23,7 +23,7 @@ A release that misses the target is undone automatically: prod keeps running the
 
 ```
 git revert <the promotion commit>
-make deploy ENV=prod
+git push
 ```
 
 If nobody is using prod during a release, there is nothing to judge, so the release pauses instead of passing. Run `make load ENV=prod` first.
