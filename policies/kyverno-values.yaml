@@ -1,0 +1,10 @@
+# Kyverno checks every new pod against the rules in this folder. Only that part of it is on.
+admissionController:
+  replicas: 1
+  container:
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { memory: 768Mi }
+backgroundController: { enabled: false }
+cleanupController: { enabled: false }
+reportsController: { enabled: false }

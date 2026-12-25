@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: { name: policies, namespace: argocd }
+spec:
+  project: policies
+  source:
+    repoURL: https://github.com/CollinSchuster/testCase-gitops.git
+    targetRevision: main
+    path: policies/rules
+  destination: { server: https://kubernetes.default.svc }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [ServerSideApply=true]

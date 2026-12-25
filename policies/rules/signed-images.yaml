@@ -1,0 +1,33 @@
+# Our images must be signed by our own CI workflow, running on main.
+# A copy built by anyone else, or on another branch, has a different signer and is refused.
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: signed-images
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail # if the check cannot run, refuse the pod
+  webhookConfiguration: { timeoutSeconds: 30 }
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - { key: kubernetes.io/metadata.name, operator: In, values: [dev, staging, prod] }
+    resourceRules:
+      - { apiGroups: [""], apiVersions: [v1], operations: [CREATE, UPDATE], resources: [pods] }
+  matchImageReferences:
+    - glob: ghcr.io/collinschuster/*
+  validationConfigurations:
+    mutateDigest: true # run exactly the image that was checked, even if the tag moves later
+    verifyDigest: false
+    required: true
+  attestors:
+    - name: ci
+      cosign:
+        keyless:
+          identities:
+            - issuer: https://token.actions.githubusercontent.com
+              subject: https://github.com/CollinSchuster/testCase-app/.github/workflows/ci.yaml@refs/heads/main
+        ctlog: { url: https://rekor.sigstore.dev }
+  validations:
+    - expression: images.containers.all(image, verifyImageSignatures(image, [attestors.ci]) > 0)
+      message: This image was not signed by the testCase-app CI workflow on main.

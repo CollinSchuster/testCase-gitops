@@ -11,6 +11,7 @@ make up                              # create the cluster and its tools (a few m
 make status                          # what Argo CD has deployed
 make promote FROM=dev TO=staging     # copy the image tag onward, then git push
 make load ENV=prod                   # send test traffic, which a prod release needs
+make policytest                      # check that unsafe pods are refused
 make dashboard                       # reliability dashboard at http://localhost:3000
 make down                            # delete the cluster and its data
 ```
@@ -40,7 +41,7 @@ kubectl --context kind-gitops -n argocd get secret argocd-initial-admin-secret -
 | `envs/` | One folder per environment: `values.yaml` for settings, `image.yaml` for the version it runs |
 | `argocd/` | Argo CD applications |
 | `kargo/` | Warehouse, stages and promotion config |
-| `policies/` | Kyverno policies |
+| `policies/` | Kyverno settings, and in `rules/` what the cluster accepts |
 | `monitoring/` | Prometheus, Grafana and Argo Rollouts settings, and the dashboard |
 | `chaos/` | Chaos Mesh experiments and k6 load tests |
 | `scripts/` | Cluster setup and helper scripts, safe to re-run |

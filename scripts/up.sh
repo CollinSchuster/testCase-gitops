@@ -8,6 +8,7 @@ PROMETHEUS_CHART=31.3.1
 GRAFANA_CHART=15.5.4
 ROLLOUTS_CHART=2.44.2
 ARGOCD_CHART=10.20.14
+KYVERNO_CHART=3.10.0
 
 if ! kind get clusters 2>/dev/null | grep -qx gitops; then
   kind create cluster --config cluster/kind.yaml --wait 120s
@@ -38,6 +39,8 @@ helm_install grafana monitoring https://grafana-community.github.io/helm-charts 
   "$GRAFANA_CHART" monitoring/grafana.yaml
 helm_install argo-rollouts argo-rollouts https://argoproj.github.io/argo-helm \
   "$ROLLOUTS_CHART" monitoring/rollouts.yaml
+helm_install kyverno kyverno https://kyverno.github.io/kyverno \
+  "$KYVERNO_CHART" policies/kyverno-values.yaml
 helm_install argo-cd argocd https://argoproj.github.io/argo-helm \
   "$ARGOCD_CHART" argocd/values.yaml
 

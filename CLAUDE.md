@@ -24,7 +24,7 @@ Versions of things installed in the cluster are pinned in `scripts/`.
 | 1. App and CI | Done. CI publishes a signed image to GHCR on every push to `main` |
 | 2. Cluster, Helm, Argo CD | Done |
 | 3. Kargo promotion | |
-| 4. Kyverno policies | |
+| 4. Kyverno policies | Done. `make policytest` proves them |
 | 5. Observability, SLOs, canaries | Done locally. Still to do: use the same checks in Kargo |
 | 6. Chaos game days | |
 | 7. README, demo, resume bullets | |
