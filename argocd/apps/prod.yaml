@@ -1,6 +1,9 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-metadata: { name: shortener-prod, namespace: argocd }
+metadata:
+  name: shortener-prod
+  namespace: argocd
+  annotations: { kargo.akuity.io/authorized-stage: "shortener:prod" }
 spec:
   project: shortener
   source:

@@ -1,0 +1,12 @@
+# Expect: slower responses from one copy, no errors.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: StressChaos
+metadata: { name: gameday, namespace: staging }
+spec:
+  mode: one
+  duration: 45s
+  selector:
+    namespaces: [staging]
+    labelSelectors: { app.kubernetes.io/name: shortener }
+  stressors:
+    cpu: { workers: 4, load: 100 }

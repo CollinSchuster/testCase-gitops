@@ -30,12 +30,19 @@ export function setup() {
   return codes;
 }
 
+// Logs the time of each failure, so a game day can measure how long users were affected.
+function expect(response, name, status) {
+  if (!check(response, { [name]: (r) => r.status === status })) {
+    console.log(`FAILED ${Date.now()} ${response.status}`);
+  }
+}
+
 export default function (codes) {
   if (Math.random() < 0.05) {
-    check(create(), { "link created": (r) => r.status === 201 });
+    expect(create(), "link created", 201);
   } else {
     const code = codes[Math.floor(Math.random() * codes.length)];
     const response = http.get(`${base}/${code}`, { redirects: 0, tags: { name: "follow" } });
-    check(response, { "link followed": (r) => r.status === 307 });
+    expect(response, "link followed", 307);
   }
 }

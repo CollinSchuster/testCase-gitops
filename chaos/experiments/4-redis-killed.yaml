@@ -1,0 +1,10 @@
+# Expect: an outage until Redis is back, because there is only one. No links lost.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata: { name: gameday, namespace: staging }
+spec:
+  action: pod-kill
+  mode: one
+  selector:
+    namespaces: [staging]
+    labelSelectors: { app.kubernetes.io/name: shortener-redis }

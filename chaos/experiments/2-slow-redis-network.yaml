@@ -1,0 +1,12 @@
+# Expect: slower responses, still under the 300 ms limit, and no errors.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata: { name: gameday, namespace: staging }
+spec:
+  action: delay
+  mode: all
+  duration: 45s
+  selector:
+    namespaces: [staging]
+    labelSelectors: { app.kubernetes.io/name: shortener-redis }
+  delay: { latency: 100ms, jitter: 20ms }

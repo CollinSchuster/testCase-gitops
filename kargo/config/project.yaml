@@ -1,0 +1,16 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Project
+metadata:
+  name: shortener
+  annotations: { argocd.argoproj.io/sync-wave: "-1" } # makes the namespace the rest goes in
+---
+# dev and staging promote themselves. prod is left out, so a person has to approve it.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: ProjectConfig
+metadata: { name: shortener, namespace: shortener }
+spec:
+  promotionPolicies:
+    - stageSelector: { name: dev }
+      autoPromotionEnabled: true
+    - stageSelector: { name: staging }
+      autoPromotionEnabled: true

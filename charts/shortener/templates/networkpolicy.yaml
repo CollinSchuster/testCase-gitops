@@ -26,6 +26,10 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels: { kubernetes.io/metadata.name: monitoring }
+        - namespaceSelector: # Kargo's smoke tests
+            matchLabels: { kubernetes.io/metadata.name: shortener }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: smoke-test }
       ports: [{ port: http }]
   egress:
     - to:

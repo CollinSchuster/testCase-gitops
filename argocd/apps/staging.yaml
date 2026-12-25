@@ -1,6 +1,9 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-metadata: { name: shortener-staging, namespace: argocd }
+metadata:
+  name: shortener-staging
+  namespace: argocd
+  annotations: { kargo.akuity.io/authorized-stage: "shortener:staging" }
 spec:
   project: shortener
   source:

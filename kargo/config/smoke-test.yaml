@@ -1,0 +1,58 @@
+# Uses an environment the way a user would, for 30 seconds, and fails if the SLO is missed.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: smoke-test, namespace: shortener }
+data:
+  smoke.js: |
+    import http from "k6/http";
+    import { check } from "k6";
+
+    export const options = {
+      vus: 5,
+      duration: "30s",
+      noConnectionReuse: true,
+      thresholds: { checks: ["rate>=0.995"], http_req_duration: ["p(95)<300"] },
+    };
+
+    const base = "http://shortener." + __ENV.TARGET;
+    const json = { headers: { "Content-Type": "application/json" } };
+
+    export default function () {
+      const made = http.post(`${base}/links`, JSON.stringify({ url: "https://example.com/smoke" }), json);
+      check(made, { "link created": (r) => r.status === 201 });
+      if (made.status !== 201) return;
+      const followed = http.get(`${base}/${made.json("code")}`, { redirects: 0 });
+      check(followed, { "link followed": (r) => r.headers["Location"] === "https://example.com/smoke" });
+    }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata: { name: smoke-test, namespace: shortener }
+spec:
+  args:
+    - name: env
+  metrics:
+    - name: smoke-test
+      provider:
+        job:
+          spec:
+            backoffLimit: 0
+            template:
+              metadata:
+                labels: { app.kubernetes.io/name: smoke-test }
+              spec:
+                restartPolicy: Never
+                automountServiceAccountToken: false
+                securityContext: { runAsNonRoot: true, runAsUser: 12345, seccompProfile: { type: RuntimeDefault } }
+                containers:
+                  - name: k6
+                    image: grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276
+                    args: [run, --quiet, --no-usage-report, /scripts/smoke.js]
+                    env:
+                      - { name: TARGET, value: "{{args.env}}" }
+                    resources:
+                      requests: { cpu: 50m, memory: 64Mi }
+                      limits: { memory: 256Mi }
+                    securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+                    volumeMounts: [{ name: scripts, mountPath: /scripts }]
+                volumes: [{ name: scripts, configMap: { name: smoke-test } }]

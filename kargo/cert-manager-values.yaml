@@ -1,0 +1,7 @@
+# cert-manager makes the certificates that Kargo's own parts use to talk to each other.
+crds: { enabled: true }
+resources: &small
+  requests: { cpu: 10m, memory: 32Mi }
+  limits: { memory: 256Mi }
+webhook: { resources: *small }
+cainjector: { resources: *small }

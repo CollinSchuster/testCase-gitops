@@ -1,0 +1,13 @@
+# Kargo moves a new image from dev to staging to prod by committing its tag to this repo.
+# Reachable only through a port-forward from this Mac.
+api:
+  secret: { name: kargo-admin } # made by scripts/up.sh, never stored in Git
+  secretManagementEnabled: false # the web page cannot read or change credentials
+  resources: &small
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 384Mi }
+externalWebhooksServer: { enabled: false } # GitHub cannot reach this cluster
+controller: { resources: *small }
+managementController: { resources: *small }
+webhooksServer: { resources: *small }
+garbageCollector: { resources: *small }

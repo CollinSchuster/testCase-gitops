@@ -1,0 +1,13 @@
+# Watches GHCR for new images. Only full commit SHA tags count.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata: { name: app, namespace: shortener }
+spec:
+  interval: 2m
+  subscriptions:
+    - image:
+        repoURL: ghcr.io/collinschuster/testcase-app
+        imageSelectionStrategy: NewestBuild
+        allowTagsRegexes: ["^[0-9a-f]{40}$"]
+        discoveryLimit: 5
+        platform: linux/amd64

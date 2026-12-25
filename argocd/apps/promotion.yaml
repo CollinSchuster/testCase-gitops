@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: { name: promotion, namespace: argocd }
+spec:
+  project: promotion
+  source:
+    repoURL: https://github.com/CollinSchuster/testCase-gitops.git
+    targetRevision: main
+    path: kargo/config
+  destination: { server: https://kubernetes.default.svc, namespace: shortener }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [ServerSideApply=true]

@@ -1,0 +1,47 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata: { name: dev, namespace: shortener }
+spec:
+  requestedFreight:
+    - origin: { kind: Warehouse, name: app }
+      sources: { direct: true }
+  promotionTemplate:
+    spec:
+      steps:
+        - { task: { name: promote } }
+  # Users' requests must work before the next environment may have this version.
+  verification:
+    analysisTemplates:
+      - name: smoke-test
+    args:
+      - { name: env, value: dev }
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata: { name: staging, namespace: shortener }
+spec:
+  requestedFreight:
+    - origin: { kind: Warehouse, name: app }
+      sources: { stages: [dev] }
+  promotionTemplate:
+    spec:
+      steps:
+        - { task: { name: promote } }
+  # Users' requests must work before the next environment may have this version.
+  verification:
+    analysisTemplates:
+      - name: smoke-test
+    args:
+      - { name: env, value: staging }
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata: { name: prod, namespace: shortener }
+spec:
+  requestedFreight:
+    - origin: { kind: Warehouse, name: app }
+      sources: { stages: [staging] }
+  promotionTemplate:
+    spec:
+      steps:
+        - { task: { name: promote } }

@@ -1,0 +1,16 @@
+# Chaos Mesh breaks things on purpose. It may only touch staging, and has no web page.
+clusterScoped: false
+controllerManager:
+  targetNamespace: staging
+  replicaCount: 1
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 384Mi }
+chaosDaemon:
+  runtime: containerd
+  socketPath: /run/containerd/containerd.sock
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 384Mi }
+dashboard: { create: false }
+dnsServer: { create: false }

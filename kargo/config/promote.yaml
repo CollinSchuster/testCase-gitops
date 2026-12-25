@@ -1,0 +1,30 @@
+# The steps every environment shares: change one line in Git, then wait for Argo CD.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: PromotionTask
+metadata: { name: promote, namespace: shortener }
+spec:
+  vars:
+    - { name: repo, value: https://github.com/CollinSchuster/testCase-gitops.git }
+    - { name: image, value: ghcr.io/collinschuster/testcase-app }
+  steps:
+    - uses: git-clone
+      config:
+        repoURL: ${{ vars.repo }}
+        author: { name: Kargo, email: kargo@testcase.invalid }
+        checkout: [{ branch: main, path: ./repo }]
+    - uses: yaml-update
+      config:
+        path: ./repo/envs/${{ ctx.stage }}/image.yaml
+        updates:
+          - { key: image.tag, value: "${{ imageFrom(vars.image).Tag }}" }
+    - uses: git-commit
+      as: commit
+      config:
+        path: ./repo
+        message: "chore(${{ ctx.stage }}): promote ${{ imageFrom(vars.image).Tag }}"
+    - uses: git-push
+      config: { path: ./repo, targetBranch: main }
+    - uses: argocd-update
+      config:
+        apps:
+          - name: shortener-${{ ctx.stage }}

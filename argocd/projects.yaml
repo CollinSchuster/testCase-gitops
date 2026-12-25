@@ -45,6 +45,24 @@ spec:
     - { group: policies.kyverno.io, kind: ImageValidatingPolicy }
   namespaceResourceWhitelist: []
 ---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata: { name: promotion, namespace: argocd }
+spec:
+  description: Kargo's stages and checks
+  sourceRepos: [https://github.com/CollinSchuster/testCase-gitops.git]
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: shortener }
+  clusterResourceWhitelist:
+    - { group: kargo.akuity.io, kind: Project }
+  namespaceResourceWhitelist:
+    - { group: "", kind: ConfigMap }
+    - { group: argoproj.io, kind: AnalysisTemplate }
+    - { group: kargo.akuity.io, kind: ProjectConfig }
+    - { group: kargo.akuity.io, kind: PromotionTask }
+    - { group: kargo.akuity.io, kind: Stage }
+    - { group: kargo.akuity.io, kind: Warehouse }
+---
 # The built-in project allows everything, so take that away.
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
