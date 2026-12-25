@@ -36,3 +36,10 @@
 | Admission control | The step where Kubernetes can refuse something before it is created |
 | Cosign keyless signing | Signing an image with the build's own GitHub identity, so there is no key to steal |
 | Supply chain security | Proving that what runs is what we built, from code to cluster |
+| Kargo | Moves a version from one environment to the next by committing to Git |
+| Warehouse, freight, stage | Kargo's words: what it watches, a version it found, and an environment |
+| Smoke test | A short check that the basics work |
+| Chaos engineering | Breaking things on purpose, to learn how the system copes before it happens for real |
+| Game day | A planned session of doing that |
+| Blameless postmortem | A write-up of what went wrong that looks for causes, not for someone to blame |
+| Single point of failure | A part with no backup |
