@@ -19,3 +19,11 @@
 | HPA | Horizontal Pod Autoscaler: adds or removes pods as load changes |
 | Helm chart | A template for Kubernetes files, filled in with different values per environment, like Jinja for YAML |
 | Promotion | Moving a version that worked in one environment to the next |
+| Prometheus | Collects numbers from the app every few seconds and stores them over time |
+| Grafana | Draws dashboards from Prometheus data |
+| SLO | Service level objective: how reliable the app aims to be, as a number |
+| Error budget | The failures the SLO allows. At 99.5%, 5 in every 1,000 requests |
+| p95 latency | The time that 95% of requests finish within. An average would hide the slow ones |
+| Canary release | Giving a new version part of the traffic first, to limit the damage if it is bad |
+| Argo Rollouts | Runs canary releases and undoes them when the numbers are bad |
+| k6 | Sends test traffic |

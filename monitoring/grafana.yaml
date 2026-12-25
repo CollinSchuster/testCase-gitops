@@ -2,7 +2,8 @@
 # so viewing needs no login. Editing does.
 resources:
   requests: { cpu: 25m, memory: 128Mi }
-  limits: { memory: 384Mi }
+  # Below about 400Mi Grafana keeps re-reading its own files from disk, which starves the whole node.
+  limits: { memory: 768Mi }
 testFramework: { enabled: false }
 grafana.ini:
   auth.anonymous: { enabled: true, org_role: Viewer }
