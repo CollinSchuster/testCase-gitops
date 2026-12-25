@@ -1,0 +1,38 @@
+{{- if .Values.canary.enabled }}
+{{- $select := `namespace="{{NS}}",version="{{args.version}}",route=~"/links|/[{]code[}]"` | replace "{{NS}}" .Release.Namespace }}
+# Judges a new version against the SLO for one minute, looking only at its own requests.
+# With no traffic neither condition is met, so the release pauses for a person to decide.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: shortener-slo
+spec:
+  args:
+    - name: version
+  metrics:
+    - name: success-rate
+      initialDelay: 30s
+      interval: 10s
+      count: 6
+      failureLimit: 1
+      successCondition: len(result) > 0 && result[0] >= 0.995
+      failureCondition: len(result) > 0 && result[0] < 0.995
+      provider:
+        prometheus:
+          address: http://prometheus-server.monitoring
+          query: |
+            (sum(rate(http_requests_total{ {{- $select }},status!~"5.."}[1m])) or vector(0))
+            / sum(rate(http_requests_total{ {{- $select }}}[1m]))
+    - name: latency-p95
+      initialDelay: 30s
+      interval: 10s
+      count: 6
+      failureLimit: 1
+      successCondition: len(result) > 0 && result[0] <= 0.3
+      failureCondition: len(result) > 0 && result[0] > 0.3
+      provider:
+        prometheus:
+          address: http://prometheus-server.monitoring
+          query: |
+            histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{ {{- $select }}}[1m])))
+{{- end }}

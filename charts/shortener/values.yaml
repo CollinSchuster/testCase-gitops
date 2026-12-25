@@ -11,6 +11,15 @@ autoscaling:
   maxReplicas: 4
   targetCPUPercent: 70
 
+# Release gradually, and undo the release if the new version misses the SLO.
+canary:
+  enabled: false
+
+# Deliberate failures, to prove that a bad release is caught.
+faults:
+  errorRate: 0 # share of requests that fail, from 0 to 1
+  latencyMs: 0 # delay added to each request
+
 resources:
   requests: { cpu: 50m, memory: 64Mi }
   limits: { memory: 128Mi }

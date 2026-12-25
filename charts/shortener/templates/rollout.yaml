@@ -1,5 +1,6 @@
-apiVersion: apps/v1
-kind: Deployment
+# A Deployment that can release a new version gradually. Managed by Argo Rollouts.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: shortener
   labels: { app.kubernetes.io/name: shortener }
@@ -8,7 +9,20 @@ spec:
   replicas: {{ .Values.replicas }}
   {{- end }}
   strategy:
-    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+    canary:
+      maxUnavailable: 0
+      maxSurge: 1
+      {{- if .Values.canary.enabled }}
+      # Send about half the traffic to the new version, judge it, then finish or undo.
+      steps:
+        - setWeight: 50
+        - analysis:
+            templates:
+              - templateName: shortener-slo
+            args:
+              - name: version
+                valueFrom: { podTemplateHashValue: Latest }
+      {{- end }}
   selector:
     matchLabels: { app.kubernetes.io/name: shortener }
   template:
@@ -28,6 +42,12 @@ spec:
             - { name: http, containerPort: 8000 }
           env:
             - { name: REDIS_URL, value: "redis://shortener-redis:6379/0" }
+            {{- with .Values.faults.errorRate }}
+            - { name: FAULT_ERROR_RATE, value: {{ . | quote }} }
+            {{- end }}
+            {{- with .Values.faults.latencyMs }}
+            - { name: FAULT_LATENCY_MS, value: {{ . | quote }} }
+            {{- end }}
           # Liveness restarts a stuck copy. Readiness only stops sending it traffic.
           livenessProbe:
             httpGet: { path: /healthz, port: http }

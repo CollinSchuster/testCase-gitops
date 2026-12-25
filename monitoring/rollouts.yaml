@@ -1,0 +1,6 @@
+# Argo Rollouts releases a new version to a few copies first, and undoes it if they misbehave.
+controller:
+  replicas: 1
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 192Mi }

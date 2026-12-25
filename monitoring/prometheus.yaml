@@ -1,0 +1,86 @@
+# Prometheus collects the app's metrics. Everything the project does not use is off, to save memory.
+alertmanager: { enabled: false }
+kube-state-metrics: { enabled: false }
+prometheus-node-exporter: { enabled: false }
+prometheus-pushgateway: { enabled: false }
+configmapReload:
+  prometheus:
+    resources:
+      requests: { cpu: 5m, memory: 16Mi }
+      limits: { memory: 64Mi }
+
+server:
+  retention: 3d
+  persistentVolume: { size: 2Gi }
+  resources:
+    requests: { cpu: 50m, memory: 192Mi }
+    limits: { memory: 512Mi }
+  global:
+    scrape_interval: 5s # short, so a canary can be judged within a minute
+    scrape_timeout: 4s
+    evaluation_interval: 15s
+
+scrapeConfigs:
+  prometheus: { enabled: false }
+  kubernetes-api-servers: { enabled: false }
+  kubernetes-nodes: { enabled: false }
+  kubernetes-nodes-cadvisor: { enabled: false }
+  kubernetes-service-endpoints: { enabled: false }
+  kubernetes-service-endpoints-slow: { enabled: false }
+  prometheus-pushgateway: { enabled: false }
+  kubernetes-services: { enabled: false }
+  kubernetes-pods: { enabled: false }
+  kubernetes-pods-slow: { enabled: false }
+
+extraScrapeConfigs: |
+  - job_name: shortener
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces: { names: [dev, staging, prod] }
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_label_app_kubernetes_io_name, __meta_kubernetes_pod_container_port_name]
+        regex: shortener;http
+        action: keep
+      - { source_labels: [__meta_kubernetes_namespace], target_label: namespace }
+      - { source_labels: [__meta_kubernetes_pod_name], target_label: pod }
+      # Tells the old and new versions apart during a release.
+      - { source_labels: [__meta_kubernetes_pod_label_rollouts_pod_template_hash], target_label: version }
+
+serverFiles:
+  recording_rules.yml:
+    groups:
+      - name: slo
+        rules:
+          # Health checks and metrics are left out: the SLO is about users.
+          # "or 0 *" gives 0 instead of nothing when there are no errors.
+          - record: slo:error_ratio:5m
+            expr: |
+              (sum by (namespace) (rate(http_requests_total{route=~"/links|/[{]code[}]",status=~"5.."}[5m]))
+                or 0 * sum by (namespace) (rate(http_requests_total{route=~"/links|/[{]code[}]"}[5m])))
+              / sum by (namespace) (rate(http_requests_total{route=~"/links|/[{]code[}]"}[5m]))
+          - record: slo:error_ratio:1h
+            expr: |
+              (sum by (namespace) (rate(http_requests_total{route=~"/links|/[{]code[}]",status=~"5.."}[1h]))
+                or 0 * sum by (namespace) (rate(http_requests_total{route=~"/links|/[{]code[}]"}[1h])))
+              / sum by (namespace) (rate(http_requests_total{route=~"/links|/[{]code[}]"}[1h]))
+          - record: slo:latency_p95:5m
+            expr: |
+              histogram_quantile(0.95, sum by (namespace, le)
+                (rate(http_request_duration_seconds_bucket{route=~"/links|/[{]code[}]"}[5m])))
+  alerting_rules.yml:
+    groups:
+      - name: slo
+        rules:
+          # 14.4 times the allowed 0.5% error rate would use up a 30-day error budget in about
+          # 2 days. The 1h window avoids alerting on a blip, the 5m window clears the alert quickly.
+          - alert: ErrorBudgetBurningFast
+            expr: slo:error_ratio:5m > 14.4 * 0.005 and slo:error_ratio:1h > 14.4 * 0.005
+            labels: { severity: page }
+            annotations:
+              summary: "{{ $labels.namespace }} is failing {{ $value | humanizePercentage }} of requests"
+          - alert: SlowRequests
+            expr: slo:latency_p95:5m > 0.3
+            for: 2m
+            labels: { severity: ticket }
+            annotations:
+              summary: "{{ $labels.namespace }} p95 latency is {{ $value | humanizeDuration }}, over 300 ms"
