@@ -1,0 +1,2 @@
+# Two copies, as in prod, so problems between copies show up here first.
+replicas: 2

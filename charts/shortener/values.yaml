@@ -1,0 +1,23 @@
+# Defaults for every environment. envs/<name>/values.yaml overrides them.
+image:
+  repository: ghcr.io/collinschuster/testcase-app
+  tag: "" # required: a commit SHA, set in envs/<name>/image.yaml
+
+replicas: 1 # ignored when autoscaling is on
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUPercent: 70
+
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { memory: 128Mi }
+
+redis:
+  image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+  storage: 128Mi
+  resources:
+    requests: { cpu: 25m, memory: 32Mi }
+    limits: { memory: 64Mi }

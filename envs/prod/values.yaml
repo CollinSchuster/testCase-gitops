@@ -1,0 +1,3 @@
+# Scales between 2 and 4 copies with load.
+autoscaling:
+  enabled: true

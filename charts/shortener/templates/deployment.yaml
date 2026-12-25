@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shortener
+  labels: { app.kubernetes.io/name: shortener }
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicas }}
+  {{- end }}
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app.kubernetes.io/name: shortener }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: shortener }
+    spec:
+      serviceAccountName: shortener
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ required "image.tag is required" .Values.image.tag }}"
+          ports:
+            - { name: http, containerPort: 8000 }
+          env:
+            - { name: REDIS_URL, value: "redis://shortener-redis:6379/0" }
+          # Liveness restarts a stuck copy. Readiness only stops sending it traffic.
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+            timeoutSeconds: 3
+          lifecycle:
+            # Keep serving while Kubernetes stops routing traffic here.
+            preStop: { sleep: { seconds: 5 } }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }

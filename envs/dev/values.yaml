@@ -1,0 +1,2 @@
+# One copy is enough to try a change.
+replicas: 1

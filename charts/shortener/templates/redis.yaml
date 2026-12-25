@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: shortener-redis
+spec:
+  clusterIP: None
+  selector: { app.kubernetes.io/name: shortener-redis }
+  ports:
+    - { name: redis, port: 6379 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: shortener-redis
+  labels: { app.kubernetes.io/name: shortener-redis }
+spec:
+  serviceName: shortener-redis
+  selector:
+    matchLabels: { app.kubernetes.io/name: shortener-redis }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: shortener-redis }
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image }}
+          # Write each change to disk, so links survive a restart.
+          args: [redis-server, --appendonly, "yes", --maxmemory, 48mb, --maxmemory-policy, noeviction]
+          ports:
+            - { name: redis, containerPort: 6379 }
+          readinessProbe:
+            exec: { command: [redis-cli, ping] }
+            timeoutSeconds: 3
+          resources: {{- toYaml .Values.redis.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: {{ .Values.redis.storage }} } }
