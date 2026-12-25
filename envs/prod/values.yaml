@@ -3,5 +3,3 @@ autoscaling:
   enabled: true
 canary:
   enabled: true
-faults:
-  errorRate: 0.2
