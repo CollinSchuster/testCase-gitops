@@ -21,7 +21,7 @@ Versions of things installed in the cluster are pinned in `scripts/`.
 |---|---|
 | 0. Setup | Done, except the GitHub repos, to be created later |
 | 1. App and CI | App, image and workflow done. CI has not run: it needs the app repo on GitHub |
-| 2. Cluster, Helm, Argo CD | In progress |
+| 2. Cluster, Helm, Argo CD | Cluster and chart done, all three environments run. Argo CD is next and needs this repo on GitHub |
 | 3. Kargo promotion | Needs both GitHub repos |
 | 4. Kyverno policies | Signature check needs signed images on GHCR |
 | 5. Observability, SLOs, canaries | |

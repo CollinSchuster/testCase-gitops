@@ -2,3 +2,20 @@
 
 | Term | Meaning |
 |---|---|
+| Image | A packaged app with everything it needs to run, like a virtual environment that includes the operating system files |
+| Container | A running copy of an image |
+| Distroless | An image with no shell or package manager, only what the app needs |
+| SBOM | Software bill of materials: a list of everything inside an image |
+| Cluster | The machines Kubernetes manages. Here it is one node, running inside Docker |
+| kind | "Kubernetes in Docker": the tool that creates the local cluster |
+| Pod | The smallest thing Kubernetes runs: one or more containers that live together |
+| Deployment | Keeps a chosen number of identical pods running and replaces them during updates |
+| StatefulSet | Like a Deployment, for pods that keep data and a fixed name, such as Redis |
+| Service | A stable address that spreads traffic over the ready pods |
+| Namespace | A named section of the cluster. Here, one per environment |
+| Liveness probe | A check that restarts a container when it fails |
+| Readiness probe | A check that stops traffic to a pod while it fails, without restarting it |
+| Requests and limits | The CPU and memory a pod is guaranteed, and the most it may use |
+| HPA | Horizontal Pod Autoscaler: adds or removes pods as load changes |
+| Helm chart | A template for Kubernetes files, filled in with different values per environment, like Jinja for YAML |
+| Promotion | Moving a version that worked in one environment to the next |
